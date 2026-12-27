@@ -1,0 +1,42 @@
+name: Build AZIDA Ludo APK
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Extract project
+        shell: bash
+        run: |
+          set -e
+          zip_file=$(find . -maxdepth 1 -type f -iname '*.zip' | head -n 1)
+          test -n "$zip_file"
+          unzip -oq "$zip_file"
+          test -d AzidaLudo
+
+      - name: Build debug APK
+        run: |
+          cd AzidaLudo
+          bash ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AZIDA-Ludo-APK
+          path: AzidaLudo/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
