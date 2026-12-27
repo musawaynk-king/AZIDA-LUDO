@@ -11,14 +11,7 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-          cache: gradle
+      - uses: actions/checkout@v5
 
       - name: Extract project
         shell: bash
@@ -28,6 +21,12 @@ jobs:
           test -n "$zip_file"
           unzip -oq "$zip_file"
           test -d AzidaLudo
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
 
       - name: Build debug APK
         run: |
